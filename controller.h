@@ -41,11 +41,12 @@ private:
 
     QTimer *m_timer;
     DeviceList *m_devices;
-    QMap <quint8, Port> m_ports;
 
     QMetaEnum m_commands, m_events;
     QString m_haPrefix, m_haStatus;
     bool m_haEnabled, m_haUpdate;
+
+    QMap <quint8, Port> m_ports;
 
     void lockPorts(bool lock);
     void publishExposes(DeviceObject *device, bool remove = false);
