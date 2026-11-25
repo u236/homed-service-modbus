@@ -64,6 +64,7 @@ public:
 
     inline bool polling(void) { return m_polling; }
     inline bool fullPoll(void) { return m_fullPoll; }
+    inline void stopPoll(void) { m_polling = false; }
     inline void resetPoll(void) { m_polling = false; m_fullPoll = true; }
 
     inline QQueue <QByteArray> &actionQueue(void) { return m_actionQueue; }

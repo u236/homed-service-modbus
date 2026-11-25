@@ -43,6 +43,13 @@ void Native::Common::actionFinished(void)
 {
     bool check = false;
 
+    if (m_availability == Availability::Offline)
+    {
+        m_pendingSlaveId = 0;
+        m_pendingBaudRate = 0;
+        return;
+    }
+
     if (m_pendingSlaveId && m_slaveId != m_pendingSlaveId)
     {
         m_slaveId = m_pendingSlaveId;

@@ -307,13 +307,14 @@ void PortThread::poll(void)
     for (int i = 0; i < m_devices->count(); i++)
     {
         const Device &device = m_devices->at(i);
+        bool check = false;
 
         if (device->portId() != m_portId || !device->active())
             continue;
 
         device->modbus()->setTcp(m_tcp);
 
-        if (!device->actionQueue().isEmpty())
+        while (!device->actionQueue().isEmpty())
         {
             request = device->actionQueue().dequeue();
 
@@ -328,41 +329,45 @@ void PortThread::poll(void)
             }
 
             device->actionFinished();
-            device->setPollTime(0);
-
-            if (device->fullPoll())
-                device->resetPoll();
-
-            continue;
+            device->stopPoll();
+            check = true;
         }
 
         if (!device->polling())
         {
             qint64 now = QDateTime::currentMSecsSinceEpoch();
 
-            if (device->pollTime() + device->pollInterval() > now)
+            if (device->pollTime() + device->pollInterval() > now && !check)
                 continue;
 
             device->setPollTime(now);
             device->startPoll();
         }
 
-        request = device->pollRequest();
-
-        if (request.isEmpty())
-            continue;
-
-        sendRequest(device, request);
-
-        if (device->errorCount())
+        while (device->polling())
         {
-            if (device->availability() == Availability::Offline)
-                device->resetPoll();
+            request = device->pollRequest();
 
-            continue;
+            if (request.isEmpty())
+                break;
+
+            sendRequest(device, request);
+
+            if (device->errorCount())
+            {
+                if (device->availability() == Availability::Offline)
+                    device->resetPoll();
+
+                break;
+            }
+
+            device->parseReply(m_replyData);
+
+            if (check)
+                continue;
+
+            break;
         }
-
-        device->parseReply(m_replyData);
     }
 
     for (int i = 0; i < m_devices->count(); i++)
