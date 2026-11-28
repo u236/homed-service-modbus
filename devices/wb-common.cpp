@@ -220,7 +220,7 @@ void WirenBoard::WBUps::enqueueAction(quint8, const QString &name, const QVarian
 
         case 1: // outputVoltageLimit
         case 2: // chargeCurrentLimit
-            m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, index == 1 ? 0x0011 : 0x0012, static_cast <quint16> (data.toDouble() * 1000)));
+            m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, index == 1 ? 0x0011 : 0x0012, static_cast <quint16> (round(data.toDouble() * 1000))));
             break;
 
         default:

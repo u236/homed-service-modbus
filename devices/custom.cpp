@@ -104,14 +104,14 @@ void Custom::Controller::enqueueAction(quint8, const QString &name, const QVaria
 
             case DataType::f64:
             {
-                double number = qToLittleEndian(value.toFloat());
+                double number = qToLittleEndian(value.toDouble());
                 memcpy(buffer, &number, sizeof(number));
                 break;
             }
 
             default:
             {
-                qint64 number = qToLittleEndian <qint64> (value.toDouble());
+                qint64 number = qToLittleEndian <qint64> (round(value.toDouble()));
                 memcpy(buffer, &number, count * 2);
                 break;
             }
@@ -229,7 +229,8 @@ void Custom::Controller::parseReply(const QByteArray &reply)
 
             case 1: // value
             {
-                m_endpoints.value(0)->buffer().insert(item->property(), value.toDouble() / item->divider());
+                value = value.toDouble() / item->divider();
+                m_endpoints.value(0)->buffer().insert(item->property(), item->dataType() != DataType::f32 ? value : value.toFloat());
                 break;
             }
 

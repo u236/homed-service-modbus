@@ -102,7 +102,7 @@ void Other::T13::enqueueAction(quint8, const QString &name, const QVariant &data
         }
     }
     else if (name == "frequency")
-        m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, 0x0002, static_cast <quint16> (data.toDouble() * 10)));
+        m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, 0x0002, static_cast <quint16> (round(data.toDouble() * 10))));
 }
 
 void Other::T13::startPoll(void)
@@ -215,7 +215,7 @@ void Other::M0701s::enqueueAction(quint8, const QString &name, const QVariant &d
         m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, 0x9CA7, value ? 0x0001 : 0x0000));
     }
     else if (name == "frequency")
-        m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, 0x9CA6, static_cast <quint16> (data.toDouble() * 100)));
+        m_actionQueue.enqueue(m_modbus->makeRequest(m_slaveId, Modbus::WriteSingleRegister, 0x9CA6, static_cast <quint16> (round(data.toDouble() * 100))));
 }
 
 void Other::M0701s::startPoll(void)

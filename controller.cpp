@@ -1,6 +1,7 @@
 #include "controller.h"
 #include "device.h"
 #include "logger.h"
+#include "parser.h"
 
 Controller::Controller(const QString &configFile) : HOMEd(SERVICE_VERSION, configFile, true), m_timer(new QTimer(this)), m_devices(new DeviceList(getConfig(), this)), m_commands(QMetaEnum::fromType <Command> ()), m_events(QMetaEnum::fromType <Event> ())
 {
@@ -298,10 +299,14 @@ void Controller::endpointUpdated(DeviceObject *device, quint8 endpointId)
     if (!endpoint->status().isEmpty())
     {
         QString topic = mqttTopic("fd/%1/%2").arg(serviceTopic(), m_devices->names() ? device->name() : device->address());
+        QMap <QString, QVariant> map;
 
         if (endpointId)
             topic.append(QString("/%1").arg(endpointId));
 
-        mqttPublish(topic, QJsonObject::fromVariantMap(endpoint->status()));
+        for (auto it = endpoint->status().begin(); it != endpoint->status().end(); it++)
+            map.insert(it.key(), Parser::fixPrecision(it.value()));
+
+        mqttPublish(topic, QJsonObject::fromVariantMap(map));
     }
 }
