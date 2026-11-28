@@ -587,8 +587,8 @@ void WirenBoard::WBLed::parseReply(const QByteArray &reply)
                     case 9:
                     {
                         Color color(Color::fromHS(data[14] / 360.0, data[15] / 100.0));
-                        it.value()->buffer().insert("level", data[16] * 2.55);
-                        it.value()->buffer().insert("color", QList <QVariant> {static_cast <quint8> (color.r() * 255), static_cast <quint8> (color.g() * 255), static_cast <quint8> (color.b() * 255)});
+                        it.value()->buffer().insert("level", round(data[16] * 2.55));
+                        it.value()->buffer().insert("color", QList <QVariant> {static_cast <quint8> (round(color.r() * 255)), static_cast <quint8> (round(color.g() * 255)), static_cast <quint8> (round(color.b() * 255))});
                         break;
                     }
                 }
